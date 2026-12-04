@@ -1,0 +1,21 @@
+[project]
+name = "mba-ia-desafio-criacao-agente"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "google-adk[db]==2.16.0",
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+aurora-api = "aurora.api:main"
+aurora-restaurar = "aurora.restaurar:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aurora"]
