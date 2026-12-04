@@ -25,8 +25,10 @@ ARQUIVO_SESSOES = PASTA_ESTADO / "sessoes.db"
 # Carrega o .env do repositório sem sobrescrever variáveis já definidas.
 load_dotenv(RAIZ / ".env")
 
-#: Modelo Gemini usado por todos os agentes ( configurável via AURORA_MODEL).
-MODELO = (os.getenv("AURORA_MODEL") or "").strip() or "gemini-2.5-flash"
+#: Modelo Gemini usado por todos os agentes (configurável via AURORA_MODEL).
+#: Padrão recomendado pelo AI Studio para contas novas; verifique os modelos e
+#: limites ativos do seu projeto em https://aistudio.google.com.
+MODELO = (os.getenv("AURORA_MODEL") or "").strip() or "gemini-3.5-flash-lite"
 
 #: Nome da aplicação ADK (identifica as sessões no serviço de sessões).
 APP_NAME = "aurora"

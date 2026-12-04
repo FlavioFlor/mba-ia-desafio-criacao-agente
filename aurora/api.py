@@ -65,6 +65,17 @@ app = FastAPI(
 )
 
 
+@app.exception_handler(Exception)
+async def erro_nao_tratado(request, exc: Exception):
+    """Erros inesperados (ex.: Gemini indisponível após retentativas) viram JSON."""
+    from fastapi.responses import JSONResponse
+
+    return JSONResponse(
+        status_code=503,
+        content={"detalhe": f"falha ao processar a requisição: {exc}"},
+    )
+
+
 def runtime() -> Runtime:
     if _runtime is None:  # pragma: no cover - lifespan garante a inicialização
         raise RuntimeError("Runtime não inicializado.")

@@ -11,8 +11,10 @@ interno — sem que nenhuma mensagem consiga furar as regras do condomínio:
 
 A árvore de agentes vive em `aurora/agentes.py` e é montada por
 `construir_root_agent()`: um agente principal e três especialistas, todos
-LLM agents Gemini (`gemini-2.5-flash` por padrão, configurável por
-`AURORA_MODEL`).
+LLM agents Gemini (`gemini-3.5-flash-lite` por padrão, configurável por
+`AURORA_MODEL` — o conector, em `aurora/modelos.py`, repete a chamada quando
+o Gemini devolve 429 de cota por minuto, aguardando o atraso que o próprio
+servidor informa).
 
 | Agente | Responsabilidade | Como é acionado |
 | --- | --- | --- |
@@ -140,12 +142,14 @@ dependências) e uma chave do Google AI Studio.
 
    ```
    GOOGLE_API_KEY=sua-chave
-   # Opcional: modelo dos agentes (padrão: gemini-2.5-flash)
+   # Opcional: modelo dos agentes (padrão: gemini-3.5-flash-lite)
    AURORA_MODEL=
    ```
 
    Escolha um modelo disponível na sua conta do Google AI Studio; o fluxo
-   completo faz algumas dezenas de chamadas ao modelo.
+   completo faz algumas dezenas de chamadas ao modelo. Se a conta bater o
+   limite por minuto (429), a API espera o tempo indicado pelo próprio Gemini
+   e repete a chamada automaticamente (ver `aurora/modelos.py`).
 
 2. Instale as dependências:
 
@@ -210,6 +214,9 @@ curl -s -X POST localhost:8000/sessoes/$ID/confirmacoes -H "Content-Type: applic
 
 - `scripts/simular.py` percorre todo o fluxo do avaliador com um modelo fako
   (sem chave de API): `.venv/Scripts/python.exe scripts/simular.py`.
+- `scripts/fluxo_real.py` percorre o mesmo fluxo contra a API de verdade
+  (suba a API, restaurando antes, e use `--fase a`, reinicie a API e rode
+  `--fase b` para o passo de reinício).
 - `adk web` também funciona para inspecionar transferências, tools e
   confirmações em modo interativo: `uv run adk web` e escolha o agente
   `aurora` (usa o `.env` do repositório).

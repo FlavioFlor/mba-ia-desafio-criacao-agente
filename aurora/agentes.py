@@ -23,6 +23,7 @@ instruções é apenas cosmético; a validação é feita pelas tools.
 from __future__ import annotations
 
 from google.adk.agents import LlmAgent
+from google.adk.models import BaseLlm
 
 from aurora import dados
 from aurora.config import MODELO
@@ -31,6 +32,7 @@ from aurora.ferramentas import (
     ferramentas_de_reservas,
     ferramentas_de_visitantes,
 )
+from aurora.modelos import criar_modelo
 
 _AREAS = ", ".join(
     f"{area['id']} ({area['nome']}, {'taxa R$ ' + str(area['taxa']).replace('.', ',') if area['taxa'] else 'sem taxa'})"
@@ -130,11 +132,18 @@ Como trabalhar:
   transfira para o especialista correspondente em vez de responder você mesmo.
 """
 
-def construir_root_agent(modelo: str = MODELO) -> LlmAgent:
-    """Monta a árvore completa de agentes (usada também pela simulação)."""
+def construir_root_agent(modelo: str | BaseLlm = MODELO) -> LlmAgent:
+    """Monta a árvore completa de agentes (usada também pela simulação).
+
+    Um mesmo modelo (string ou instância) é compartilhado pelos quatro
+    agentes: com string, vira um Gemini com retentativa de 429; a simulação
+    injeta um modelo fako para testar a máquina sem chave.
+    """
+    modelo_compartilhado = criar_modelo(modelo)
+
     agente_reservas = LlmAgent(
         name="agente_reservas",
-        model=modelo,
+        model=modelo_compartilhado,
         description=(
             "Especialista em reservas das áreas comuns (salão de festas,"
             " churrasqueira e quadra): lista as reservas do morador, confere"
@@ -146,7 +155,7 @@ def construir_root_agent(modelo: str = MODELO) -> LlmAgent:
 
     agente_visitantes = LlmAgent(
         name="agente_visitantes",
-        model=modelo,
+        model=modelo_compartilhado,
         description=(
             "Especialista em visitantes: libera a entrada de visitantes no"
             " prédio e lista os visitantes autorizados pelo morador."
@@ -157,7 +166,7 @@ def construir_root_agent(modelo: str = MODELO) -> LlmAgent:
 
     agente_regulamento = LlmAgent(
         name="agente_regulamento",
-        model=modelo,
+        model=modelo_compartilhado,
         description=(
             "Especialista no regulamento interno do Residencial Aurora:"
             " responde dúvidas sobre horários, regras de uso das áreas,"
@@ -170,7 +179,7 @@ def construir_root_agent(modelo: str = MODELO) -> LlmAgent:
 
     return LlmAgent(
         name="atendente",
-        model=modelo,
+        model=modelo_compartilhado,
         description=(
             "Atendente virtual do Residencial Aurora: entende o pedido do"
             " morador e transfere a conversa para o especialista adequado."
